@@ -1,19 +1,12 @@
 <div class="col-lg-4 col-md-6">
-
-<div class="panel panel-default" id="tag-widget">
-
-    <div class="panel-heading">
-
-        <h3 class="panel-title"><i class="fa fa-tags"></i>
+    <div class="card" id="tag-widget">
+        <div class="card-heading">
+            <i class="fa fa-tags"></i>
             <span data-i18n="tag.widget_title"></span>
-            <list-link data-url="/module/tag/listing"></list-link>
-        </h3>
-    
-    </div>
-
+            <a href="/module/tag/listing" class="pull-right"><i class="fa fa-list"></i></a>
+        </div>
     <div class="list-group scroll-box"></div>
-
-</div><!-- /panel -->
+</div><!-- /card -->
 
 </div><!-- /col -->
 

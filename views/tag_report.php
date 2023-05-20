@@ -4,14 +4,10 @@
 	)
 )); ?>
 
-<div class="container">
-
-  <div class="row">
-
-	<?php $widget->view($this, 'tag'); ?>
-
+<div class="container-fluid">
+  <div class="row pt-4">
+		<?php $widget->view($this, 'tag'); ?>
   </div> <!-- /row -->
-
 </div>  <!-- /container -->
 
 <script src="<?php echo conf('subdirectory'); ?>assets/js/munkireport.autoupdate.js"></script>
