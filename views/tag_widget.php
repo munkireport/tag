@@ -1,6 +1,6 @@
 <div class="col-lg-4 col-md-6">
     <div class="card" id="tag-widget">
-        <div class="card-heading">
+        <div class="card-header">
             <i class="fa fa-tags"></i>
             <span data-i18n="tag.widget_title"></span>
             <a href="/module/tag/listing" class="pull-right"><i class="fa fa-list"></i></a>
@@ -19,8 +19,8 @@ $.getJSON( appUrl + '/module/tag/all_tags/add_count', function( data ) {
     
     if(data.length){
         $.each(data, function(i,d){
-            var badge = '<span class="badge pull-right">'+d.cnt+'</span>';
-            list.append('<a href="'+appUrl+'/module/tag/listing#tag%20=%20'+d.tag+'" class="list-group-item">'+d.tag+badge+'</a>')
+            var badge = '<span class="badge badge-secondary pull-right">'+d.cnt+'</span>';
+            list.append('<a href="'+appUrl+'/module/tag/listing#tag%20=%20'+d.tag+'" class="list-group-item list-group-item-action">'+d.tag+badge+'</a>')
         });
     }
     else{
