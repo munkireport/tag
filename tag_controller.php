@@ -16,9 +16,8 @@ class Tag_controller extends Module_controller
     
     public function listing()
     {
-        $data['page'] = '';
-        $obj = new View();
-        $obj->view('tag_listing', $data, $this->view_path);
+        // Widget / bookmarks used /module/tag/listing; YAML listing lives here
+        redirect('show/listing/tag/tag');
     }
     
 
@@ -86,19 +85,26 @@ class Tag_controller extends Module_controller
     public function delete($serial_number = '', $id = -1)
     {
         $out = [];
-        $where = [];
+
+        if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+            jsonView(['status' => 'error', 'msg' => 'POST required'], 405);
+            return;
+        }
+
+        $id = (int) $id;
+        if ($id < 1) {
+            jsonView(['status' => 'error', 'msg' => 'Missing tag id'], 400);
+            return;
+        }
 
         if (authorized_for_serial($serial_number)) {
-            $where[] = ['serial_number', $serial_number];
-            if($id){
-                $where[] = ['id', $id];
-            }
-            print_r($where);
-            echo Tag_model::where($where)
+            Tag_model::where('serial_number', $serial_number)
+                ->where('id', $id)
                 ->delete();
             $out['status'] = 'success';
-        }else{
+        } else {
             $out['status'] = 'error';
+            $out['msg'] = 'Not authorized for this serial';
         }
 
         $obj = new View();

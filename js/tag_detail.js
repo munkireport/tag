@@ -2,12 +2,63 @@ $(document).on('appReady', function(e, lang) {
 
 	var currentTags = {}
 		tagsRetrieved = false;
-	$('.machine-refresh-desc')
-		.after($('<div>').append($('<select>')
-			.addClass('tags')
-			.attr("data-role", "tagsinput")
-			.attr("multiple", "multiple"))
-			);
+
+	// Prefer under Comments (same Summary column). Fallbacks for older layouts.
+	var $comment = $('#comment-widget');
+	var $anchor = $comment.length ? null : $('.machine-tags-mount');
+	if (!$comment.length && !$anchor.length) {
+		$anchor = $('.machine-refresh-desc');
+	}
+	if (!$comment.length && !$anchor.length) {
+		$anchor = $('.machine-machine_desc').last();
+	}
+	if (!$comment.length && !$anchor.length) {
+		return;
+	}
+
+	var labelText = i18n.t('tag.widget_title');
+	var placeholderText = i18n.t('tag.placeholder');
+	var helpText = i18n.t('tag.help');
+	if (labelText === 'tag.widget_title') {
+		labelText = 'Tags';
+	}
+	if (placeholderText === 'tag.placeholder') {
+		placeholderText = 'Add a tag…';
+	}
+	if (helpText === 'tag.help') {
+		helpText = 'Type a tag name and press Enter; click × to remove.';
+	}
+
+	// Same Summary title strip as Comments / Hardware (set classes here — may run after
+	// client_detail.js's one-shot $('#summary h4').addClass(...)).
+	var $wrap = $('<div>').addClass('machine-tags-wrap');
+	var $title = $('<h4>')
+		.addClass('alert alert-info')
+		.attr('data-toggle', 'tooltip')
+		.attr('data-placement', 'top')
+		.attr('title', helpText)
+		.append($('<i>').addClass('fa fa-tags').attr('aria-hidden', 'true'))
+		.append(document.createTextNode(' '))
+		.append($('<span>').text(labelText));
+	var $select = $('<select>')
+		.addClass('tags')
+		.attr('data-role', 'tagsinput')
+		.attr('multiple', 'multiple')
+		.attr('placeholder', placeholderText);
+
+	$wrap.append($title)
+		.append($('<div>').addClass('machine-tags-field').append($select));
+
+	if ($comment.length) {
+		$comment.append($wrap);
+	} else {
+		$anchor.after($wrap);
+	}
+
+	$title.tooltip({
+		placement: 'top',
+		container: 'body'
+	});
 
 	// instantiate the bloodhound suggestion engine
 	var hotDog = new Bloodhound({
@@ -23,26 +74,32 @@ $(document).on('appReady', function(e, lang) {
 	hotDog.initialize();
 
 	// Activate tags input
-	$('select.tags').tagsinput({
+	$select.tagsinput({
 		typeaheadjs: {
 		  source: hotDog.ttAdapter()
 		}
 	});
 
+	var $tagsInput = $wrap.find('.bootstrap-tagsinput');
+	var $ttInput = $wrap.find('input.tt-input');
+
+	// Keep placeholder visible on the live typeahead input (tagsinput copies it once at build).
+	$ttInput.attr('placeholder', placeholderText);
+
+	// Clicking the well focuses the input (empty state affordance).
+	$tagsInput.on('click', function(e) {
+		if (!$(e.target).closest('.tag, [data-role="remove"]').length) {
+			$ttInput.trigger('focus');
+		}
+	});
+
 	// Fix bug in tagsinput/typeahead that shows the last tag on blur
-	$('input.tt-input').on('blur', function(){$(this).val('')})
+	$ttInput.on('blur', function(){$(this).val('')})
 
 	// Get current tags
 	$.getJSON( appUrl + '/module/tag/retrieve/' + serialNumber, function( data ) {
-		// Set item value
-		if(data.length == 0){
-			// Show 'Add tags button'
-		}
-		else{
-			// Show 'Edit tags button'
-		}
 		$.each(data, function(index, item){
-			$('select.tags').tagsinput("add", item.tag)
+			$select.tagsinput("add", item.tag)
 			// Store tag id
 			currentTags[item.tag] = item.id;
 		});
@@ -51,7 +108,7 @@ $(document).on('appReady', function(e, lang) {
 	});
 
 	// Now add event handlers
-	$('select.tags')
+	$select
 		.on('itemAdded', function(event) {
 			// Check if tags are retrieved
 			if(!tagsRetrieved){
