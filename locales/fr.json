@@ -5,5 +5,8 @@
     "name": "Nom du Tag",
     "widget_title": "Tags",
     "add_tag": "Ajouter un tag",
-    "tag": "Tag"
+    "tag": "Tag",
+    "placeholder": "Ajouter un tag…",
+    "hint": "Entrée pour enregistrer · × pour retirer",
+    "help": "Saisir un nom de tag puis Entrée ; × pour retirer."
 }

@@ -1,0 +1,13 @@
+i18n_title: tag.tag
+js_link: module/tag/js/tag
+not_null_column: tag.id
+table:
+  - column: machine.computer_name
+    i18n_header: listing.computername
+    formatter: clientDetail
+    tab_link: summary
+  - column: machine.serial_number
+    i18n_header: serial
+  - {i18n_header: username, column: reportdata.long_username}
+  - {i18n_header: tag.name, column: tag.tag, filter: tagEqualsFilter}
+  - {i18n_header: listing.checkin, column: reportdata.timestamp, formatter: formatTagCheckin}
